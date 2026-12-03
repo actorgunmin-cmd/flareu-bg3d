@@ -1,0 +1,93 @@
+{
+  "_comment": "FlareU E / G / H - the finished worked example. Copy templates/scene.json for a new scene. Pixels are 3840x2160 plate pixels unless noted. The garden hole mask in the assets zip also keeps the red flower and leaves by colour; ref_clean.py masks would overwrite it (use keep_polygons).",
+  "size": [3840, 2160],
+  "block": {
+    "_comment": "BC/BR/BL body bottom near/right/left, KC/KR/KL slab bottom, TC/TR/TL slab top",
+    "height_m": 1.0,
+    "prior_f_px": 4300,
+    "views": {
+      "E01": {"BC": [1918, 2115], "BR": [2578, 2055], "BL": [1358, 2065], "KC": [1915, 1430], "KR": [2678, 1440], "KL": [1260, 1445], "TC": [1915, 1255], "TR": [2675, 1285], "TL": [1260, 1297]},
+      "H01": {"BC": [1926, 1978], "BR": [2358, 1855], "BL": [1450, 1850], "KC": [1933, 1433], "KR": [2435, 1390], "KL": [1370, 1390], "TC": [1933, 1285], "TR": [2435, 1275], "TL": [1370, 1275]},
+      "G08": {"BC": [1903, 2098], "BR": [2372, 1918], "BL": [1325, 1947], "KC": [1922, 1458], "KR": [2457, 1400], "KL": [1235, 1405], "TC": [1922, 1293], "TR": [2457, 1270], "TL": [1235, 1270]}
+    },
+    "views_fixed_dims": {
+      "E02": {"KC": [1700, 2120], "KR": [3330, 1995], "KL": [455, 1985], "TC": [1700, 1702], "TR": [3325, 1675], "TL": [455, 1670]}
+    },
+    "far_rim_views": {
+      "H02": {"lens_from": "H01", "height_m": 1.35, "apex": [1960, 1915], "left": [[0, 2140], [1000, 2027]], "right": [[2500, 2053], [2920, 2160]]}
+    }
+  },
+  "sets": {
+    "garden": {"reference": "ref/ref.png", "full": "gen/out/garden.png", "empty": "gen/out/garden_bg.png", "dilate_px": 8,
+      "extra_polygons": [[[1053, 352], [1060, 434], [985, 414], [1000, 392]]]},
+    "sunset": {"reference": "ref/sunset.png", "full": "gen/out/sunset.png", "empty": "gen/out/sunset_nb.png", "dilate_px": 14,
+      "extra_polygons": [[[1146, 416], [1340, 490], [1225, 577]], [[1470, 442], [1606, 454], [1551, 561]]]},
+    "town": {"reference": "ref/town.png", "full": "gen/out/town.png", "empty": "gen/out/town_nb.png", "dilate_px": 9,
+      "extra_polygons": [[[702, 265], [800, 310], [733, 345]], [[985, 336], [962, 382], [908, 330]]]}
+  },
+  "foreground": [
+    {
+      "_comment": "not_colours rows: hue from, hue to (OpenCV 0-180, from>to wraps), sat from, sat to, min value",
+      "name": "FG_E04_E06_E07", "set": "garden",
+      "sharp": [
+        {"rect": [1430, 1170, 2480, 1651], "min_diff": 18, "not_colours": [[27, 111, 41, 255, 0], [80, 119, 0, 255, 0]]},
+        {"rect": [1430, 1651, 2480, 2040], "min_diff": 14, "not_colours": [[169, 13, 0, 119, 121]]}
+      ],
+      "add_polygons": [[[1819, 1530], [1841, 1530], [1843, 1660], [1822, 1660]], [[1848, 1658], [1880, 1610], [1927, 1578], [1927, 1658]]],
+      "soft": {"depth": "garden_full", "f": "view:G08", "depth_ref_rect": [1430, 1501, 2480, 2040], "depth_ratio": 0.62,
+        "diff_zones": [[0, 1651, 3840, 2160], [3481, 0, 3840, 2160]], "zones": [[0, 1481, 3840, 2160], [3441, 0, 3840, 2160]],
+        "not_colours": [[169, 13, 0, 119, 121]]},
+      "variants": [{"name": "FG_E08", "soft_only_in": [0, 0, 1400, 2160]}]
+    }
+  ],
+  "sources": [
+    {"name": "BG_E04_E06_E07", "from": "garden:full"},
+    {"name": "BG_E08", "from": "garden:full", "erase_soft": {"foreground": "FG_E04_E06_E07", "rect": [2451, 0, 3840, 2160], "use": "garden:empty"}},
+    {"name": "BG_G01_G05_G08", "from": "sunset:full"},
+    {"name": "BG_H01", "from": "town:full"},
+    {"name": "BG_G02_G04_G06", "from": "sunset:empty", "map": {"a": [1455, 690], "b": [1188, 870], "scale": 1.47}},
+    {"name": "BG_G03_G07", "from": "sunset:empty", "map": {"a": [736, 695], "b": [640, 14], "scale": 1.78}},
+    {"name": "H02_back", "from": "town:empty", "map": {"a": [3840, 1810], "b": [3840, 2100], "scale": 1.27}},
+    {"name": "BG_E09_E12", "from": "file:gen/out/garden_pano.png", "map": {"a": [1617, 1283], "b": [1210, 1915], "scale": 1.48}, "sharpen": [0.4, 2]},
+    {"name": "BG_E05", "from": "file:gen/out/garden_pano.png", "map": {"a": [1617, 1283], "b": [903, 1915], "scale": 1.48}, "sharpen": [0.4, 2]},
+    {"name": "BG_E11", "from": "file:gen/out/garden_pano.png", "map": {"a": [2350, 900], "b": [1920, 1050], "scale": 2.3}},
+    {"name": "BG_E10", "from": "garden:empty", "map": {"a": [1500, 1640], "b": [1500, 1000], "scale": 1.7}},
+    {"name": "E01_back", "from": "file:gen/out/E01bg.png", "sharpen": [0.35, 1.6],
+      "shadows": [{"polygon": [[1350, 2050], [1918, 2122], [2590, 2062], [2560, 2085], [1900, 2160], [1100, 2110], [900, 2075]], "blur": 22, "strength": 0.42, "tint_bgr": [0.8, 0.95, 1.0]}]},
+    {"name": "E02_back", "from": "file:gen/out/E01bg.png", "map": {"a": [1920, 1500], "b": [1920, 1560], "scale": 1.38}}
+  ],
+  "block_pictures": [
+    {"raw": "gen/out/E01box_raw.png", "out": "gen/out/E01box.png", "view": "E01", "slab_tint_bgr": [0.885, 0.955, 1.0],
+      "corners": {"BL": [1352, 2021], "BC": [1936, 2098], "BR": [2590, 2027], "bl": [1354, 1446], "bc": [1929, 1434], "br": [2585, 1446], "KL": [1263, 1437], "KC": [1922, 1424], "KR": [2680, 1435], "TL": [1263, 1297], "TC": [1923, 1254], "TR": [2679, 1294]}}
+  ],
+  "plates": {
+    "BG_E04_E06_E07": {"set": "garden", "src": "BG_E04_E06_E07", "f": "view:G08", "near_m": 1.2},
+    "BG_E08": {"set": "garden", "src": "BG_E08", "f": "view:G08", "near_m": 1.2},
+    "BG_G01_G05_G08": {"set": "sunset", "src": "BG_G01_G05_G08", "f": "view:G08", "near_m": 2.6},
+    "BG_H01": {"set": "town", "src": "BG_H01", "f": "view:H01", "near_m": 3.0},
+    "BG_G02_G04_G06": {"set": "sunset", "src": "BG_G02_G04_G06", "f": "view:G08", "near_m": 4.5, "focus_m": 0.67, "fstop": 5.6},
+    "BG_G03_G07": {"set": "sunset", "src": "BG_G03_G07", "f": "view:G08", "near_m": 3.0, "focus_m": 0.65, "fstop": 5.6},
+    "BG_H02": {"set": "town", "src": "H02_back", "f": "view:H02", "near_m": 6.0, "focus_m": 1.6, "fstop": 4.0, "block": {"view": "H02", "rim": "#ecd5c0", "inside": "#b79a86"}},
+    "BG_E09_E12": {"set": "garden", "src": "BG_E09_E12", "f": "view:G08", "near_m": 3.4, "focus_m": 1.6, "fstop": 4.0},
+    "BG_E05": {"set": "garden", "src": "BG_E05", "f": "view:G08", "near_m": 3.4, "focus_m": 1.6, "fstop": 4.0},
+    "BG_E11": {"set": "garden", "src": "BG_E11", "f": 7200, "near_m": 4.0, "focus_m": 2.2, "fstop": 2.8},
+    "BG_E10": {"set": "garden", "src": "BG_E10", "f": 7200, "near_m": 2.4, "focus_m": 1.0, "fstop": 2.8},
+    "BG_E01_E03": {"set": "garden", "src": "E01_back", "f": "view:E01", "near_m": 8.8, "focus_m": 6.7, "fstop": 2.8, "block": {"view": "E01", "picture": "gen/out/E01box.png", "rim": "#efe2d4", "inside": "#8f6a2c"}},
+    "BG_E02": {"set": "garden", "src": "E02_back", "f": "view:E02", "camera": "E02", "near_m": 4.6, "focus_m": 2.8, "fstop": 2.8, "block": {"view": "E01", "picture": "gen/out/E01box.png", "rim": "#efe2d4", "inside": "#8f6a2c"}}
+  },
+  "look_targets": {
+    "_comment": "measured on the approved wides, with room for other framings; palette in references/look.md",
+    "garden": {"L_p1": [15, 45], "L_p50": [52, 80], "L_p99": [84, 97], "chroma": [32, 62]},
+    "sunset": {"L_p1": [12, 32], "L_p50": [48, 72], "L_p99": [80, 97], "chroma": [20, 40]},
+    "town": {"L_p1": [25, 48], "L_p50": [62, 82], "L_p99": [85, 97], "chroma": [14, 27]}
+  },
+  "qc": {"same_angle": {"E04": "garden", "E06": "garden", "E07": "garden", "G01": "sunset", "G05": "sunset", "G08": "sunset", "H01": "town"}, "ignore_rect": [0.29, 0.23, 0.73, 0.89]},
+  "ae": {
+    "project_name": "로토",
+    "plates_dir": "AF/BG_3D",
+    "key_layer_regex": "^KEY \\| FlareU_A-([EGH]\\d\\d)",
+    "bg": {"E01": "BG_E01_E03", "E02": "BG_E02", "E03": "BG_E01_E03", "E04": "BG_E04_E06_E07", "E05": "BG_E05", "E06": "BG_E04_E06_E07", "E07": "BG_E04_E06_E07", "E08": "BG_E08", "E09": "BG_E09_E12", "E10": "BG_E10", "E11": "BG_E11", "E12": "BG_E09_E12",
+      "G01": "BG_G01_G05_G08", "G02": "BG_G02_G04_G06", "G03": "BG_G03_G07", "G04": "BG_G02_G04_G06", "G05": "BG_G01_G05_G08", "G06": "BG_G02_G04_G06", "G07": "BG_G03_G07", "G08": "BG_G01_G05_G08", "H01": "BG_H01", "H02": "BG_H02"},
+    "fg": {"E04": "FG_E04_E06_E07", "E06": "FG_E04_E06_E07", "E07": "FG_E04_E06_E07", "E08": "FG_E08"}
+  }
+}

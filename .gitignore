@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+ref/
+AF/
+gen/
+work/
+*.mov
+*.mp4
+ae_lut_layers_log.txt
+Adobe After Effects Auto-Save/

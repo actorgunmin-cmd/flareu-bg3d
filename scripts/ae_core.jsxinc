@@ -1,0 +1,109 @@
+// Shared by ae_check.jsx (reports only) and ae_apply.jsx (does it). Reads scene.json next to, or one or two levels above, the .aep.
+// Never saves the project. Everything is one undo step: "BG3D".
+function bg3d(APPLY) {
+  var log = [];
+  function readScene() {
+    var d = app.project.file ? app.project.file.parent : null;
+    for (var i = 0; d && i < 3; i++, d = d.parent) {
+      var f = new File(d.fsName + "/scene.json");
+      if (f.exists) { f.encoding = "UTF-8"; f.open("r"); var t = f.read(); f.close(); return { dir: d.fsName, cfg: eval("(" + t + ")") }; }
+    }
+    return null;
+  }
+  function copyKeys(src, dst) {            // put keyframes back at the same COMP time, value and hold type
+    if (src.propertyType == PropertyType.PROPERTY) {
+      if (src.numKeys == 0 && dst.numKeys == 0) return 0;
+      for (var k = dst.numKeys; k >= 1; k--) dst.removeKey(k);
+      if (src.numKeys == 0) { dst.setValue(src.value); return 1; }
+      for (var k = 1; k <= src.numKeys; k++) dst.setValueAtTime(src.keyTime(k), src.keyValue(k));
+      for (var k = 1; k <= src.numKeys; k++) try { dst.setInterpolationTypeAtKey(k, src.keyInInterpolationType(k), src.keyOutInterpolationType(k)); } catch (e) {}
+      return 1;
+    }
+    var n = 0;
+    for (var i = 1; i <= src.numProperties; i++) {
+      var d = null;
+      try { d = dst.property(i); } catch (e) {}
+      if (d && d.matchName == src.property(i).matchName) try { n += copyKeys(src.property(i), d); } catch (e2) {}
+    }
+    return n;
+  }
+  function keysDiffer(src, dst) {
+    if (src.propertyType == PropertyType.PROPERTY) {
+      if (src.numKeys != dst.numKeys) return true;
+      for (var k = 1; k <= src.numKeys; k++) if (Math.abs(src.keyTime(k) - dst.keyTime(k)) > 0.002 || Math.abs(src.keyValue(k) - dst.keyValue(k)) > 1e-4) return true;
+      return false;
+    }
+    for (var i = 1; i <= src.numProperties; i++) { try { var d = dst.property(i); if (d && d.matchName == src.property(i).matchName && keysDiffer(src.property(i), d)) return true; } catch (e) {} }
+    return false;
+  }
+  var S = readScene(), outDir = null;
+  try {
+    if (!S) throw new Error("scene.json not found next to the open project");
+    var A = S.cfg.ae, p = app.project, dir = S.dir + "/" + A.plates_dir + "/";
+    outDir = S.dir + "/work/ae_check/";
+    if (A.project_name && p.file.displayName.indexOf(A.project_name) < 0) throw new Error("open project is " + p.file.displayName + ", expected " + A.project_name);
+    if (APPLY) app.beginUndoGroup("BG3D");
+    var folder = null, items = {};
+    for (var i = 1; i <= p.numItems; i++) if (p.item(i) instanceof FolderItem && p.item(i).name == "BG_3D") folder = p.item(i);
+    if (!folder && APPLY) folder = p.items.addFolder("BG_3D");
+    for (var i = 1; folder && i <= p.numItems; i++) {
+      var it = p.item(i);
+      if (it instanceof FootageItem && it.parentFolder == folder && it.mainSource instanceof FileSource) { items[it.name.replace(/\.png$/i, "")] = it; if (APPLY) it.mainSource.reload(); }
+    }
+    function plate(nm) {
+      if (items[nm]) return items[nm];
+      var f = new File(dir + nm + ".png");
+      if (!f.exists) { log.push("MISSING FILE " + nm + ".png"); return null; }
+      if (!APPLY) return { name: nm + ".png" };
+      var it = p.importFile(new ImportOptions(f));
+      it.parentFolder = folder;
+      if (nm.indexOf("FG_") == 0) it.mainSource.alphaMode = AlphaMode.STRAIGHT;
+      return items[nm] = it;
+    }
+    var rx = new RegExp(A.key_layer_regex), comps = [];
+    for (var i = 1; i <= p.numItems; i++) if (p.item(i) instanceof CompItem) comps.push(p.item(i));
+    for (var c = 0; c < comps.length; c++) {
+      var comp = comps[c], ret = null, keys = [], have = {};
+      for (var j = 1; j <= comp.numLayers; j++) {
+        var ly = comp.layer(j), m = rx.exec(ly.name), h = /^(BG|FG)3D \| (.+)$/.exec(ly.name);
+        if (ly.name.indexOf("LogC Return") == 0) ret = ly;
+        if (h) have[h[1] + h[2]] = ly;
+        if (m) keys.push([ly, m[1]]);
+      }
+      if (keys.length && !ret) log.push("WARNING " + comp.name + ": no 'LogC Return' layer - run ae_lut_layers.jsx first, or plates will be colour-converted twice");
+      for (var k = 0; k < keys.length; k++) for (var t = 0; t < 2; t++) {
+        var T = t ? "FG" : "BG", code = keys[k][1], nm = (t ? A.fg : A.bg)[code], key = keys[k][0], L = have[T + code];
+        if (!nm) continue;
+        var it = plate(nm), what = [];
+        if (!it) continue;
+        if (!L) {
+          what.push("create");
+          if (APPLY) {
+            if (ret) { L = ret.duplicate(); L.replaceSource(it, false); L.adjustmentLayer = false; } else L = comp.layers.add(it);
+            L.name = T + "3D | " + code;
+            L.enabled = true;
+            L.startTime = key.inPoint; L.inPoint = key.inPoint; L.outPoint = key.outPoint;
+            if (t) L.moveBefore(key); else L.moveAfter(key);
+          }
+        } else if (L.source.name != it.name) { what.push("source " + L.source.name + " -> " + it.name); if (APPLY) { L.replaceSource(it, false); L.name = T + "3D | " + code; } }
+        if (ret && L && keysDiffer(ret.property("ADBE Effect Parade"), L.property("ADBE Effect Parade"))) {
+          what.push("restore grade keys");     // setting startTime shifts the copied keys: without this the colour jumps inside shots
+          if (APPLY) copyKeys(ret.property("ADBE Effect Parade"), L.property("ADBE Effect Parade"));
+        }
+        log.push((APPLY ? "DONE " : "PLAN ") + comp.name + " | " + T + "3D | " + code + " <- " + it.name + " : " + (what.length ? what.join(", ") : "nothing to change"));
+      }
+    }
+    if (APPLY) {
+      app.endUndoGroup();
+      new Folder(outDir).create();
+      for (var c = 0; c < comps.length; c++) for (var j = 1; j <= comps[c].numLayers; j++) {
+        var ly = comps[c].layer(j), m = /^BG3D \| (.+)$/.exec(ly.name);
+        if (!m) continue;
+        var fd = comps[c].frameDuration, ts = [ly.inPoint + fd * 0.5, (ly.inPoint + ly.outPoint) / 2, ly.outPoint - fd * 1.5];
+        for (var q = 0; q < 3; q++) try { comps[c].saveFrameToPng(ts[q], new File(outDir + m[1] + "_" + "abc".charAt(q) + ".png")); } catch (e3) { log.push("FRAME FAILED " + m[1]); }
+      }
+    }
+  } catch (e) { log.push("ERROR " + e.toString() + " line " + e.line); try { if (APPLY) app.endUndoGroup(); } catch (e4) {} }
+  var f = new File((S ? S.dir + "/work" : Folder.desktop.fsName) + "/ae_" + (APPLY ? "apply" : "check") + "_log.txt");
+  f.parent.create(); f.encoding = "UTF-8"; f.open("w"); f.write(log.join("\n")); f.close();
+}

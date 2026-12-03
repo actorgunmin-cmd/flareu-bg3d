@@ -1,0 +1,36 @@
+{
+  "_comment": "New scene. Paths are relative to this file's folder; pixels are plate pixels (3840x2160). See scene/scene.json for a complete example and SKILL.md for the order of work.",
+  "size": [3840, 2160],
+  "block": {
+    "height_m": 1.0,
+    "prior_f_px": 4300,
+    "views": {
+      "X01": {"BC": [0, 0], "BR": [0, 0], "BL": [0, 0], "KC": [0, 0], "KR": [0, 0], "KL": [0, 0], "TC": [0, 0], "TR": [0, 0], "TL": [0, 0]},
+      "X02": {"BC": [0, 0], "BR": [0, 0], "BL": [0, 0], "KC": [0, 0], "KR": [0, 0], "KL": [0, 0], "TC": [0, 0], "TR": [0, 0], "TL": [0, 0]}
+    },
+    "views_fixed_dims": {},
+    "far_rim_views": {}
+  },
+  "sets": {
+    "myset": {"reference": "ref/myset.png", "full": "gen/out/myset_full.png", "empty": "gen/out/myset_empty.png", "dilate_px": 9, "extra_polygons": [], "keep_polygons": []}
+  },
+  "foreground": [],
+  "sources": [
+    {"name": "BG_X01", "from": "myset:full"},
+    {"name": "BG_X03", "from": "myset:empty", "map": {"a": [1920, 1080], "b": [1920, 1080], "scale": 1.4}}
+  ],
+  "block_pictures": [],
+  "plates": {
+    "BG_X01": {"set": "myset", "src": "BG_X01", "f": "view:X01", "near_m": 3.0},
+    "BG_X03": {"set": "myset", "src": "BG_X03", "f": "view:X01", "near_m": 4.0, "focus_m": 0.7, "fstop": 5.6}
+  },
+  "look_targets": {"myset": {"L_p1": [12, 45], "L_p50": [48, 82], "L_p99": [82, 97], "chroma": [14, 60]}},
+  "qc": {"same_angle": {"X01": "myset"}, "ignore_rect": [0.29, 0.23, 0.73, 0.89]},
+  "ae": {
+    "project_name": "",
+    "plates_dir": "AF/BG_3D",
+    "key_layer_regex": "^KEY \\| FlareU_A-([A-Z]\\d\\d)",
+    "bg": {"X01": "BG_X01", "X03": "BG_X03"},
+    "fg": {}
+  }
+}
