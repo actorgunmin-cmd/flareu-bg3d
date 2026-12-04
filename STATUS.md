@@ -29,7 +29,6 @@ v2: 세 세트(E 종이꽃 언덕, G 노을 지붕 테라스, H 연필 마을)�
 | 항목 | 상태 |
 |---|---|
 | 정원 하늘 | E01 기준으로 해가 화면 위 가장자리에 걸치고, 해·세 번째 구름을 모든 정원 카메라가 같은 하늘로 보도록 다시 배치. 해는 와이드(E01·E03, E04–E08)에만 보이고 가까운 컷은 구름만. 배경 흐림은 원래의 1.5배(`FLU_DOFK` 0.67, E11 0.8)로 조정. 정원 판 재렌더 중. 끝나면 판 설치 → 그림자 → 그레인 매트 → `ae_layers.jsx` |
-| 그림자 문서 | `references/shadows.md`(그림자 심기), `references/performer.md`(키·번짐·색·그레인) 추가 |
 | E04 E06 E07 빨간 꽃 둘레 잡티 | 원인: 키에 남은 **진짜 종이꽃 모양 구멍**이 CG 꽃과 달라 세트가 비치거나 잘린 인물 조각이 보임. `key_holdfill.py`로 구멍을 인물로 채운 키(`KEY_FINAL2`)를 만들었다(E04 E06 E07). AE 반영·확인은 진행 중 (`references/performer.md` 1b) |
 
 `examples/`의 정원 미리보기는 재렌더 **전** 판이다. 끝나면 `full3d/tools/make_examples.py`로 다시 만든다.
@@ -47,7 +46,7 @@ v2: 세 세트(E 종이꽃 언덕, G 노을 지붕 테라스, H 연필 마을)�
 | G03·G07 상하 각도 | 벽 마커 두 개로 맞춤. 확신이 낮다 |
 | 블록 높이 1.0 m | 인물 키에서 잡은 **가정**. 나머지 치수는 이 값에 비례 |
 | 잡초 레이어 | 장치(`FLU_WEEDS`, 잡초 레이어)는 코드에 남아 있지만 쓰지 않는다 |
-| 키 영상 다시 만들기 | 새 폴더 이름 필요 (AE 캐시). 지금 `AF/CorridorKey2_KEY_FINAL`, 번짐 `AF/CorridorKey2_SPILL_LL2` |
+| 키 영상 다시 만들기 | 새 폴더 이름 필요 (AE 캐시). 지금 `AF/CorridorKey2_KEY_FINAL`, 번짐 `AF/CorridorKey2_SPILL_LL2`. E04 E06 E07은 구멍을 채운 `KEY_FINAL2`, `SPILL_LL3` |
 | GPU | 로토 작업·AE와 같이 쓴다. 겹치면 `FLU_DEV=CPU` |
 
 ## 다른 씬을 시작할 때
