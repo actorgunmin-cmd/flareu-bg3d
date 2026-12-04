@@ -3,7 +3,7 @@ import os, glob, json, subprocess, csv
 import numpy as np, cv2, torch
 import torch.nn.functional as TF
 FF = os.environ.get("FFMPEG", "ffmpeg")      # ffmpeg (set FFMPEG when it is not on PATH)
-FWD = os.environ.get("ALEXA_LUT", r"C:\Program Files\Adobe\Adobe After Effects 2027\Support Files\Lumetri\LUTs\Technical\ALEXA_Default_LogC2Rec709.cube")
+FWD = os.environ.get("ALEXA_LUT", r"C:\Program Files\Adobe\Adobe After Effects 2027\Support Files\Lumetri\LUTs\Technical\ALEXA_Default_LogC2Rec709.cube")
 W, H = 3840, 2160
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,6 +1,6 @@
 {
   "name": "flareu-bg3d",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Camera-matched fully modelled 3D paper sets (Blender/Cycles) for FlareU green-screen shots, with the final After Effects composite layers (lens blur, shadows, key fix, spill, colour, grain), LUT layers, look rules and QC.",
   "entrypoint": "AGENTS.md",
   "skill": "SKILL.md",
@@ -10,6 +10,8 @@
     "full3d",
     "camera",
     "after-effects",
+    "shadows",
+    "performer",
     "lut",
     "qc",
     "pitfalls",

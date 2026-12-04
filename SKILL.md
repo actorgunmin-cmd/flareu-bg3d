@@ -33,11 +33,11 @@ description: 그린스크린 컷의 배경을 레퍼런스 이미지와 같은 �
 
 ## 7. 인물 쪽
 
-`matte_patch.py` → `key_fix.py`(새 폴더 이름) → `mkzones.py` → `spill_layer.py` → `color_fit.py` → `grain_measure.py` → `grain_plates.py`. 키·영상은 외부로 보내지 않는다.
+`matte_patch.py` → `key_fix.py`(새 폴더 이름) → `mkzones.py` → `spill_layer.py` → `color_fit.py` → `grain_measure.py` → `grain_plates.py`. 키·영상은 외부로 보내지 않는다. 이유와 값은 `references/performer.md`.
 
 ## 8. 그림자
 
-`shadow_extract.py` → `shadow_mask.py` / `lit_pass.py` → `shadow_cast.py` → `shadow_finish.py`(`--colour`로 세기). 판이 바뀐 컷은 `shadow_cast.py`부터 다시.
+`shadow_extract.py` → `shadow_mask.py` / `lit_pass.py` → `shadow_cast.py` → `shadow_finish.py`(`--colour`로 세기). 판이 바뀐 컷은 `shadow_cast.py`부터 다시. 그림자는 AE에서 LogC 위의 Levels로 들어간다: `references/shadows.md`.
 
 ## 9. After Effects 합성
 

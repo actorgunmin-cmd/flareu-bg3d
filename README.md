@@ -19,7 +19,8 @@
 2. `references/look.md` — **룩 기준.** 모든 작업자가 지켜야 하는 것
 3. `SKILL.md` — 새 씬을 만드는 순서 (사람도 에이전트도 이 순서대로)
 4. `full3d/README.md` — 지금 쓰는 스크립트와 명령
-5. 막히면 `references/pitfalls.md` — 실제로 겪은 문제와 해결
+5. 합성: `references/after-effects.md`(레이어 구성), `references/shadows.md`(**인물 그림자 심기**), `references/performer.md`(키 정리·초록 번짐·인물 색·그레인)
+6. 막히면 `references/pitfalls.md` — 실제로 겪은 문제와 해결
 
 AI 에이전트(Codex, Claude 등)로 작업하면 `AGENTS.md`부터 읽힌다.
 
@@ -33,7 +34,7 @@ AI 에이전트(Codex, Claude 등)로 작업하면 `AGENTS.md`부터 읽힌다.
 | `lut/` | **LUT 두 레이어**(`FlareU_LUT_layers.aep`)와 LUT 파일, 컷별 감마표 |
 | `scene/` | v1 설정(`scene.json`), 블록 카메라 계산 결과(`block_solve.json`, v2도 씀) |
 | `scripts/` | v1 스크립트 + 두 방식 공용 도구(카메라 계산, 컷 시트, LUT 레이어) |
-| `references/` | 룩, 풀 3D, 카메라, AE, LUT, 검수, 문제 해결 (+ v1의 이미지 생성, 깊이) |
+| `references/` | 룩, 풀 3D, 카메라, AE 합성, 그림자, 인물 쪽(키·번짐·색·그레인), LUT, 검수, 문제 해결 (+ v1의 이미지 생성, 깊이) |
 | `templates/` | 새 씬용 빈 `scene.json`, 작업 지시서 |
 | `examples/` | 완성 배경 미리보기 (인물 없음, `full3d/tools/make_examples.py`) |
 

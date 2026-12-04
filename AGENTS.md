@@ -9,6 +9,8 @@
 | 세트 모델링·렌더·심도 (지금 방식) | `references/full3d.md`, `full3d/README.md` |
 | 새 컷의 카메라 맞추기 | `references/camera.md` |
 | AE 최종 합성 레이어, 배치·교체 | `references/after-effects.md` |
+| 인물 그림자 심기 | `references/shadows.md` |
+| 키 정리, 초록 번짐, 인물 색, 그레인 | `references/performer.md` |
 | 하늘 배경·재질 스캔 생성 | `references/generate.md` |
 | v1 방식(생성 이미지 + 깊이 면) | `references/depth-cycles.md` |
 | LogC/Rec.709, 컷별 색 | `references/lut.md` |
