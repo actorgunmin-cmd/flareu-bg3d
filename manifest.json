@@ -1,11 +1,28 @@
 {
   "name": "flareu-bg3d",
-  "version": "1.0.0",
-  "description": "Camera-matched 3D set backgrounds for FlareU green-screen shots: look rules, LUT layers, scripts, QC.",
+  "version": "2.0.0",
+  "description": "Camera-matched fully modelled 3D paper sets (Blender/Cycles) for FlareU green-screen shots, with the final After Effects composite layers (lens blur, shadows, key fix, spill, colour, grain), LUT layers, look rules and QC.",
   "entrypoint": "AGENTS.md",
   "skill": "SKILL.md",
   "status": "STATUS.md",
-  "references": ["look", "camera", "generate", "depth-cycles", "after-effects", "lut", "qc", "pitfalls"],
-  "templates": ["templates/scene.json", "templates/task-brief.md"],
-  "repositoryPolicy": "public; no performer imagery, no camera originals; never save the open .aep from a script"
+  "references": [
+    "look",
+    "full3d",
+    "camera",
+    "after-effects",
+    "lut",
+    "qc",
+    "pitfalls",
+    "generate",
+    "depth-cycles"
+  ],
+  "templates": [
+    "templates/scene.json",
+    "templates/task-brief.md"
+  ],
+  "repositoryPolicy": "public; no performer imagery, no camera originals, no mattes extracted from the footage; never save the open .aep from a script",
+  "pipeline": "full3d/README.md",
+  "legacy": {
+    "v1": "scripts/ (generated pictures on MoGe depth surfaces; camera solve, frame sheets and LUT layers are still used)"
+  }
 }
