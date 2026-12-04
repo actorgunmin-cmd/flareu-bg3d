@@ -598,10 +598,11 @@ print("SKY sun and third cloud on the backdrop where E01 sees", SKY_E01)
 # user, same evening: "the moon does not have to be in every cut - in the close cuts only the clouds and the moon where they really are".
 # The sun stays in the wide cuts that see it over the top edge (E01/E03 and the concept camera E04-E08). The close cuts keep the very same
 # clouds; E02 would only show a sliver in the corner and E05/E09/E12 (wide lens tilted up, camera not solved but set by hand) the whole disc
-# in mid sky, which read as an extra sun in every cut - there it is left out of the picture (still in the set, so the light does not change).
+# in mid sky, which read as an extra sun in every cut - there it is taken out of the set (only hiding it from the camera left its shadow on
+# the backdrop right behind it: a black disc).
 SUN_CAMS = ("E01", "E04")
 if CAMN not in SUN_CAMS:
-    bpy.data.objects["Sun"].visible_camera = False
+    bpy.data.objects["Sun"].hide_render = True
     print("SKY no sun in", CAMN)
 if os.environ.get("FLU_SKY_DUMP"):     # dry run: where the sun and the clouds land in every camera (pixel boxes at 4K), no render
     from bpy_extras.object_utils import world_to_camera_view as _wcv4

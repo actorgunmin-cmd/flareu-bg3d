@@ -78,11 +78,12 @@ python -X utf8 tools/dof_mix.py $O E01_E03
 |---|---|---|
 | 1 | `matte_patch.py` | 블록 앞에서 키가 버린 바지 조각 (G01 G05 G08) |
 | 2 | `key_fix.py` | 가장자리를 정리한 두 번째 키 `AF/CorridorKey2_KEY_FINAL/*_KEY_FIX.mov` (원래 키는 그대로) |
+| 2b | `key_holdfill.py` | E04 E06 E07: 촬영장의 진짜 종이꽃 모양으로 뚫린 키 구멍을 주변 인물로 채운다 → `AF/CorridorKey2_KEY_FINAL2/` (CG 꽃과 모양이 달라 꽃잎 사이로 세트가 비치거나 잘린 인물 조각이 보이던 잡티, 12-04 늦게). `--check n,n`으로 영상 없이 확인 |
 | 3 | `mkzones.py` → `spill.py` / `spill_layer.py` | 초록 번짐 보정 영상 (Linear Light, 127/255 중립). 모자 색 통일도 여기서 |
 | 4 | `color_fit.py` | 세트 빛에 맞춘 인물 색 → `tools/color.json` |
 | 5 | `grain_measure.py` → `grain_plates.py` | 인물에서 잰 카메라 그레인을 배경용으로 다시 만든 루프 + 밝기별 매트 |
 
-`lc.py`는 공용(프레임 읽기, AE와 같은 LUT·감마 표시 변환, LogC 곡선). **After Effects는 불러온 .mov를 잠그고 경로별로 색인을 캐시한다.** 키·번짐 영상을 다시 만들 때는 AE가 본 적 없는 새 폴더 이름에 쓰고, `ae_layers.jsx`의 `KD` / `SPD`를 바꾼다. 같은 경로에 덮어쓰면 검게 나온다.
+`lc.py`는 공용(프레임 읽기, AE와 같은 LUT·감마 표시 변환, LogC 곡선). **After Effects는 불러온 .mov를 잠그고 경로별로 색인을 캐시한다.** 키·번짐 영상을 다시 만들 때는 AE가 본 적 없는 새 폴더 이름에 쓰고, `ae_layers.jsx`의 `KD` / `KD2` / `SPD` / `SPD3`를 바꾼다. 같은 경로에 덮어쓰면 검게 나온다. 지금 폴더: 키 `KEY_FINAL`(E04 E06 E07은 `KEY_FINAL2`), 번짐 `SPILL_LL2`(채운 키로 만든 E04 E06 E07은 `SPILL_LL3`).
 
 ## 4. 그림자
 
@@ -101,8 +102,23 @@ python -X utf8 tools/dof_mix.py $O E01_E03
 
 레이어 구성과 스위치는 `references/after-effects.md`. 실행: `AfterFX.exe -r <프로젝트>\tools\ae_layers.jsx` (열린 프로젝트에서). 오류를 잡지 않은 스크립트는 AE를 막는 경고창을 남기므로 모든 스크립트를 try/catch로 감싼다.
 
+## 보조 스크립트
+
+| 스크립트 | 하는 일 |
+|---|---|
+| `pick.py` | 렌더 그림의 점 아래에 세트의 어느 물체가 있는지 (`blender -b x.blend --python tools/pick.py -- W H x,y ...`) |
+| `patches.py`, `gridcrop.py`, `to_jpg.py` | 레퍼런스와 렌더의 점 색 비교, 격자 확대, JPEG 사본 |
+| `weeds_layer.py`, `ae_weeds.jsx` | 잡초를 따로 켜고 끄는 레이어 (잡초 있는 판 − 없는 판). 12-04 리뷰에서 잡초를 다 빼서 지금은 쓰지 않는다. `BGnw_`/`DOFnw_` 판이 없으면 `ae_layers.jsx`는 보통 판을 쓴다 |
+| `checks/rimfit.py` (+ `capproj.py`) | H01: 키의 잘린 선과 CG 블록 구멍 테두리 맞추기 (`town_h01_block.py`의 값) |
+| `checks/hat2.py` | 두 모자의 색 측정 (`spill.py`의 모자 색 통일 값) |
+| `checks/zchk.py`, `checks/zgrid.py` | 번짐 보존 구역(모자, 민트, 분홍)을 키 위에 그려 확인, 키프레임 자리 잡기용 격자 |
+| `checks/purple.py` | 번짐 보정이 옷·피부를 보라/자홍으로 미는 곳을 컷마다 센다 |
+| `checks/qcomp.py`, `checks/orig.py` | 번짐 뺀 키를 판 위에 빠르게 합성 / 원본(컴프 LUT)과 AE 결과를 나란히 |
+
+`checks/`의 스크립트는 인물이 보이는 확인 이미지를 만든다. 결과물은 저장소나 외부에 올리지 않는다.
+
 ## 이 폴더에 없는 것
 
 - 판, 세트 `.blend`, 재질 맵: Releases.
-- 한 번만 쓴 측정·확인 스크립트(프로젝트의 `gen/grain/*`). 몇몇 주석이 그 이름(`rimfit.py`, `hat2.py`, `weeds_layer.py`)을 언급한다.
-- 잡초 레이어 장치(`FLU_WEEDS`, `잡초 | <컷>` 레이어)는 코드에 남아 있지만 12-04 리뷰 이후 쓰지 않는다. `BGnw_`/`DOFnw_` 판이 없으면 `ae_layers.jsx`는 보통 판을 쓴다.
+- 그림자 매트, 키·번짐 영상, 확인 시트: 촬영본에서 나온 것이라 올리지 않는다.
+- 같은 스크립트의 이전 버전(`*_prev*`, `*_v1`)과 그때그때 쓴 짧은 확인 스크립트. 바뀐 내용은 git 기록과 `references/pitfalls.md`에 있다.
